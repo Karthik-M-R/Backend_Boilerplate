@@ -1,0 +1,48 @@
+DATA FLOW IN THIS APPLICATION
+=============================
+
+Understanding how data moves helps you know where to look when something breaks. Here is the typical journey of a request:
+
+0. THE ENTRY POINT (Initialization)
+   - **index.js / server.js**: This is where everything starts. It boots up the server, connects to the database, and listens for requests on a specific port (e.g., 3000). It acts as the "Engine Start" button.
+   - **app.js**: This file configures the application. It installs the "plugins" (middlewares like cors, body-parser) and tells the app which routes to use. It prepares the car for the drive.
+
+   *Flow*: `node index.js` -> Connects DB -> Starts `app` -> App loads `routes` -> Server Listen
+
+1. THE REQUEST (Client Side)
+   - A user clicks a button on the frontend or Postman sends a request.
+   - Example: POST request to `https://api.myapp.com/users/login` with email & password.
+
+2. THE ROUTER (src/routes)
+   - The application receives the request.
+   - It checks `src/routes` to see which file matches `/users/login`.
+   - The route says: "Okay, for this path, use the `authController`."
+
+3. THE MIDDLEWARE (src/middlewares) - *Optional*
+   - Before hitting the controller, the request might go through a middleware.
+   - Example: Checking if the data is valid JSON.
+
+4. THE CONTROLLER (src/controllers)
+   - The request arrives at the data handler function.
+   - The controller's job is to orchestrate. "I have this email/password. What do I do?"
+   - The controller asks the Model for help.
+
+5. THE MODEL (src/models)
+   - The Controller calls `User.findOne({ email })`.
+   - The Model talks to the Database (MongoDB/SQL).
+   - The Database says: "Here is the user data found for that email."
+   - The Model gives this data back to the Controller.
+
+6. THE CONTROLLER (Again)
+   - The Controller now checks: "Does the password match?"
+   - If yes, it might use `src/utils` to generate a security token.
+   - It prepares the final answer (Response).
+
+7. THE RESPONSE
+   - The Controller sends a JSON response back to the user.
+   - Example: `{ "status": "success", "token": "abc-123", "message": "Welcome back!" }`
+
+SUMMARY:
+index/server (Start) -> app (Config) -> Route -> Middleware -> Controller -> Model -> Database
+                                                                  |
+                   Client <- Response <- Controller <- Data
